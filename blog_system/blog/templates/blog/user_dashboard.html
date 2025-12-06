@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}My Dashboard - Blog System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>My Dashboard</h1>
+    <a href="{% url 'create_post' %}" class="btn btn-primary">Create New Post</a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card text-center" style="background: linear-gradient(45deg, #007bff, #0056b3);">
+            <h3>{{ total_posts }}</h3>
+            <p>Total Posts</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center" style="background: linear-gradient(45deg, #28a745, #20c997);">
+            <h3>{{ published_posts }}</h3>
+            <p>Published</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center" style="background: linear-gradient(45deg, #dc3545, #c82333);">
+            <h3>{{ total_likes }}</h3>
+            <p>Total Likes</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center" style="background: linear-gradient(45deg, #6c757d, #495057);">
+            <h3>{{ total_comments }}</h3>
+            <p>Total Comments</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>My Posts</h3>
+    </div>
+    <div class="card-body">
+        {% if user_posts %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Date</th>
+                        <th>Likes</th>
+                        <th>Comments</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for post in user_posts %}
+                    <tr>
+                        <td>{{ post.title }}</td>
+                        <td>{{ post.created_at|date:"M d, Y" }}</td>
+                        <td>{{ post.likes_count_display }}</td>
+                        <td>{{ post.comments_count_display }}</td>
+                        <td>
+                            <span class="badge {% if post.published %}bg-success{% else %}bg-warning{% endif %}">
+                                {% if post.published %}Published{% else %}Draft{% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{% url 'post_detail' post.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                                <a href="{% url 'edit_post' post.id %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                <a href="{% url 'delete_post' post.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <p class="text-muted">You haven't created any posts yet.</p>
+            <a href="{% url 'create_post' %}" class="btn btn-primary">Create Your First Post</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

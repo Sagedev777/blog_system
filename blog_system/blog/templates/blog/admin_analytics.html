@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - Blog System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Analytics Dashboard</h1>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3>Top Posts by Likes</h3>
+            </div>
+            <div class="card-body">
+                {% if top_posts %}
+                <div class="list-group">
+                    {% for post in top_posts %}
+                    <a href="{% url 'post_detail' post.id %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">{{ post.title }}</h5>
+                            <span class="badge bg-primary">{{ post.likes_count_display }} likes</span>
+                        </div>
+                        <p class="mb-1">By {{ post.author.username }}</p>
+                        <small class="text-muted">{{ post.created_at|date:"M d, Y" }}</small>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">No posts available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3>Recent Comments</h3>
+            </div>
+            <div class="card-body">
+                {% if recent_comments %}
+                <div class="list-group">
+                    {% for comment in recent_comments %}
+                    <div class="list-group-item">
+                        <p class="mb-1">{{ comment.text }}</p>
+                        <small class="text-muted">
+                            On <a href="{% url 'post_detail' comment.post.id %}">{{ comment.post.title }}</a>
+                            · {{ comment.created_at|timesince }} ago
+                        </small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">No comments available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>User Registrations (Last 7 Days)</h3>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Registrations</th>
+                        <th>Chart</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for date, count in user_registrations.items %}
+                    <tr>
+                        <td>{{ date }}</td>
+                        <td>{{ count }} users</td>
+                        <td>
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar" role="progressbar" style="width: {% widthratio count 10 100 %}%;" 
+                                     aria-valuenow="{{ count }}" aria-valuemin="0" aria-valuemax="10">
+                                    {{ count }}
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

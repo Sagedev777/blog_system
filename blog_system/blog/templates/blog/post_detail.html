@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}{{ post.title }} - Blog System{% endblock %}
+
+{% block content %}
+<article class="blog-post">
+    <div class="card mb-4">
+        {% if post.image %}
+        <img src="{{ post.image.url }}" class="card-img-top" alt="{{ post.title }}">
+        {% endif %}
+        <div class="card-body">
+            <h1 class="card-title">{{ post.title }}</h1>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <small class="text-muted">Posted on {{ post.created_at|date:"M d, Y" }}</small>
+                {% if user.is_authenticated %}
+                <div class="d-flex gap-3">
+                    <span class="text-muted"><i class="bi bi-heart-fill text-danger"></i> {{ likes_count }} likes</span>
+                    <span class="text-muted"><i class="bi bi-chat-fill text-primary"></i> {{ comments_count }} comments</span>
+                </div>
+                {% endif %}
+            </div>
+            <div class="post-content">
+                {{ post.content|linebreaks }}
+            </div>
+        </div>
+        <div class="card-footer">
+            <button class="btn btn-outline-danger like-btn {% if user_has_liked %}active{% endif %}" data-post-id="{{ post.id }}">
+                <i class="bi {% if user_has_liked %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                {% if user.is_authenticated %}
+                <span class="like-count">{{ likes_count }}</span>
+                {% endif %}
+            </button>
+        </div>
+    </div>
+</article>
+
+<section id="comments" class="comments-section">
+    <div class="card">
+        <div class="card-header">
+            <h3>Comments</h3>
+        </div>
+        <div class="card-body">
+            <form class="comment-form mb-4" data-post-id="{{ post.id }}">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <textarea name="text" class="form-control" rows="3" placeholder="Write your comment here..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Post Comment</button>
+            </form>
+            
+            <div class="comments-list">
+                {% for comment in comments %}
+                <div class="card mb-2">
+                    <div class="card-body">
+                        <p class="card-text">{{ comment.text }}</p>
+                        <small class="text-muted">{{ comment.created_at|date:"M d, Y H:i" }}</small>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted">No comments yet. Be the first to comment!</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

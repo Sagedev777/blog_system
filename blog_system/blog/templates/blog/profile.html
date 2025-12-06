@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - Blog System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h3>Profile Information</h3>
+            </div>
+            <div class="card-body text-center">
+                {% if user_profile.profile_picture %}
+                <img src="{{ user_profile.profile_picture.url }}" alt="Profile Picture" class="rounded-circle mb-3" width="150" height="150">
+                {% else %}
+                <div class="bg-secondary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 150px; height: 150px;">
+                    <span class="text-white display-4">{{ user.username|first|upper }}</span>
+                </div>
+                {% endif %}
+                
+                <h4>{{ user.username }}</h4>
+                {% if user.first_name or user.last_name %}
+                <p class="text-muted">{{ user.first_name }} {{ user.last_name }}</p>
+                {% endif %}
+                
+                {% if user_profile.bio %}
+                <p class="mt-3">{{ user_profile.bio }}</p>
+                {% endif %}
+                
+                <div class="mt-3">
+                    {% if user_profile.location %}
+                    <p><i class="bi bi-geo-alt"></i> {{ user_profile.location }}</p>
+                    {% endif %}
+                    
+                    {% if user_profile.website %}
+                    <p><i class="bi bi-link-45deg"></i> <a href="{{ user_profile.website }}" target="_blank">{{ user_profile.website }}</a></p>
+                    {% endif %}
+                    
+                    <p><i class="bi bi-calendar"></i> Joined {{ user_profile.joined_date|date:"M Y" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3>Edit Profile</h3>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4>Account Details</h4>
+                            <div class="mb-3">
+                                <label class="form-label">Username</label>
+                                {{ u_form.username }}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                {{ u_form.email }}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">First Name</label>
+                                {{ u_form.first_name }}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Last Name</label>
+                                {{ u_form.last_name }}
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h4>Profile Details</h4>
+                            <div class="mb-3">
+                                <label class="form-label">Bio</label>
+                                {{ p_form.bio }}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Location</label>
+                                {{ p_form.location }}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Website</label>
+                                {{ p_form.website }}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Profile Picture</label>
+                                {{ p_form.profile_picture }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h3>Recent Posts</h3>
+            </div>
+            <div class="card-body">
+                {% if user_posts %}
+                <div class="list-group">
+                    {% for post in user_posts %}
+                    <a href="{% url 'post_detail' post.id %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">{{ post.title }}</h5>
+                            <small>{{ post.created_at|date:"M d, Y" }}</small>
+                        </div>
+                        <p class="mb-1">{{ post.content|truncatewords:20 }}</p>
+                        <small>
+                            <span class="badge bg-{% if post.published %}success{% else %}warning{% endif %}">
+                                {% if post.published %}Published{% else %}Draft{% endif %}
+                            </span>
+                        </small>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">You haven't created any posts yet.</p>
+                {% endif %}
+                
+                <div class="mt-3">
+                    <a href="{% url 'user_dashboard' %}" class="btn btn-outline-primary">View All Posts</a>
+                    <a href="{% url 'create_post' %}" class="btn btn-primary">Create New Post</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

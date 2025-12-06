@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Blog System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Admin Dashboard</h1>
+    <a href="{% url 'create_post' %}" class="btn btn-primary">Create New Post</a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="stat-card text-center">
+            <h3>{{ posts.count }}</h3>
+            <p>Total Posts</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card text-center" style="background: linear-gradient(45deg, #28a745, #20c997);">
+            <h3>{{ posts|length }}</h3>
+            <p>Published Posts</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card text-center" style="background: linear-gradient(45deg, #6c757d, #495057);">
+            <h3>{{ posts|length }}</h3>
+            <p>Total Comments</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>All Posts</h3>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Date</th>
+                        <th>Likes</th>
+                        <th>Comments</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for post in posts %}
+                    <tr>
+                        <td>{{ post.title }}</td>
+                        <td>{{ post.created_at|date:"M d, Y" }}</td>
+                        <td>{{ post.likes_count_display }}</td>
+                        <td>{{ post.comments_count_display }}</td>
+                        <td>
+                            <span class="badge {% if post.published %}bg-success{% else %}bg-warning{% endif %}">
+                                {% if post.published %}Published{% else %}Draft{% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{% url 'post_detail' post.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                                <a href="{% url 'edit_post' post.id %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                <a href="{% url 'delete_post' post.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4">
+                            <p class="text-muted">No posts found. <a href="{% url 'create_post' %}">Create your first post</a></p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
